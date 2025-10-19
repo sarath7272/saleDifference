@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Weekly Sale Calculator - Kollam</title>
+  <style>
+    body{font-family:system-ui,Arial;margin:0;background:#f4f7fb;padding:16px;display:flex;justify-content:center}
+    .card{width:100%;max-width:560px;background:#fff;border-radius:12px;padding:16px;box-shadow:0 6px 20px rgba(10,20,40,0.08)}
+    h1{margin:0 0 8px;font-size:1.05rem}
+    .pair{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+    input{flex:1 1 48%;min-width:120px;padding:10px;border-radius:8px;border:1px solid #d6e0f2;text-align:center}
+    .controls{display:flex;gap:8px;margin-top:10px}
+    button{flex:1;padding:10px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+    .calc{background:#0b75ff;color:#fff}
+    .reset{background:#eef5ff;color:#00305f}
+    .results{margin-top:14px}
+    .result-item{background:#fbfdff;border:1px solid #e8f2ff;padding:10px;border-radius:10px;margin-bottom:8px}
+    .note{color:#6b7280;font-size:0.92rem;margin-top:6px}
+    .highlight{color:#0b75ff;font-weight:700}
+    .error{color:#b91c1c;font-weight:700}
+    @media (max-width:420px){input{flex-basis:100%}.controls{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Week Sale Calculator Kollam</h1>
+    <div>Enter 5 stockist weekly sales</div>
+
+    <div id="pairs">
+      <div class="pair" data-name="Victory">
+        <input id="v1_1" type="number" step="any" placeholder="Victory last week">
+        <input id="v2_1" type="number" step="any" placeholder="Victory previous week">
+      </div>
+      <div class="pair" data-name="Western">
+        <input id="v1_2" type="number" step="any" placeholder="Western last week">
+        <input id="v2_2" type="number" step="any" placeholder="Western previous week">
+      </div>
+      <div class="pair" data-name="Newlife">
+        <input id="v1_3" type="number" step="any" placeholder="Newlife last week">
+        <input id="v2_3" type="number" step="any" placeholder="Newlife previous week">
+      </div>
+      <div class="pair" data-name="Mirus">
+        <input id="v1_4" type="number" step="any" placeholder="Mirus last week">
+        <input id="v2_4" type="number" step="any" placeholder="Mirus previous week">
+      </div>
+      <div class="pair" data-name="Vaniyapurakkal">
+        <input id="v1_5" type="number" step="any" placeholder="Vaniyapurakkal last week">
+        <input id="v2_5" type="number" step="any" placeholder="Vaniyapurakkal previous week">
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="calcBtn" class="calc">Calculate All</button>
+      <button id="resetBtn" class="reset">Reset</button>
+    </div>
+
+    <div id="results" class="results" aria-live="polite"></div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const calcBtn = document.getElementById('calcBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const results = document.getElementById('results');
+
+      calcBtn.addEventListener('click', calculateAll);
+      resetBtn.addEventListener('click', resetAll);
+
+      const fmt = n => (!isFinite(n) ? 'NaN' :
+        (Math.round(n * 10000) / 10000).toString().replace(/(?:\.0+|(\.\d+?)0+)$/, '$1'));
+
+      function calculateAll() {
+        results.innerHTML = '';
+        let anyComputed = false;
+
+        for (let i = 1; i <= 5; i++) {
+          const v1 = parseFloat(document.getElementById(`v1_${i}`).value);
+          const v2 = parseFloat(document.getElementById(`v2_${i}`).value);
+          const pairDiv = document.getElementById(`v1_${i}`).closest('.pair');
+          const stockist = pairDiv.dataset.name;
+
+          if (isNaN(v1) && isNaN(v2)) {
+            results.insertAdjacentHTML('beforeend',
+              `<div class="result-item"><strong>${stockist}:</strong> <span class="note">Skipped (both empty)</span></div>`);
+            continue;
+          }
+          if (isNaN(v1) || isNaN(v2)) {
+            results.insertAdjacentHTML('beforeend',
+              `<div class="result-item"><strong>${stockist}:</strong> <span class="error">Please fill both values.</span></div>`);
+            continue;
+          }
+
+          anyComputed = true;
+          const result = v1 - v2;
+          const answer = result * 0.9;
+
+          results.insertAdjacentHTML('beforeend', `
+            <div class="result-item">
+              <strong>${stockist}</strong><br>
+              Week sale diff = <span class="highlight">${fmt(result)}</span><br>
+              PTS value diff = <span class="highlight">${fmt(answer)}</span>
+            </div>
+          `);
+        }
+
+        if (!anyComputed) {
+          results.insertAdjacentHTML('beforeend',
+            `<div class="result-item"><strong>Note:</strong> Enter at least one complete pair and click Calculate.</div>`);
+        }
+      }
+
+      function resetAll() {
+        for (let i = 1; i <= 5; i++) {
+          document.getElementById(`v1_${i}`).value = '';
+          document.getElementById(`v2_${i}`).value = '';
+        }
+        results.innerHTML = '';
+      }
+
+      document.getElementById('pairs').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          calculateAll();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
